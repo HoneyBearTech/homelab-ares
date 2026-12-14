@@ -38,7 +38,7 @@ x-healthcheck: &healthcheck
 services:
   npm:
     <<: *defaults
-    image: jc21/nginx-proxy-manager:2.17.1@sha256:04a9d0835560b9719ab577275f84fe1f713298a1c1e2bdefa034b87f10e062e1
+    image: jc21/nginx-proxy-manager:2.17.1@sha256:d2af7b6fd844a03d20a4db93d0ec78391d66a87d71682ea84865bbb2493ad7de
     container_name: nginxproxymanager
     environment:
       TZ: ${TZ:?set TZ in .env}
@@ -85,7 +85,7 @@ services:
     <<: *defaults
     # The slim image: without the bundled Chromium (no "Real Browser" monitors) and embedded MariaDB (the database
     # is SQLite), which carried almost all of the image's known vulnerabilities.
-    image: louislam/uptime-kuma:2.5.12-slim@sha256:f2a9bc853deb2a6f37df229649f96d62efc3cb24e38b08eee79234f76613d063
+    image: louislam/uptime-kuma:2.5.13-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa
     container_name: uptime-kuma
     # Upstream's rootless stage differs only by USER node. Use that same uid with this pinned image; its data
     # directory must belong to 1000:1000 (see docs/upgrading.md before changing an existing installation).
@@ -111,7 +111,7 @@ services:
     # Runs as uid 1000 and keeps its login in /config/auth.yaml, so CONFIG_ROOT/peanut/config must be writable by
     # uid 1000.
     # Its API, metrics included, needs that login (HTTP Basic auth works for scrapers); /api/ping stays open.
-    image: brandawg93/peanut:6.1.2@sha256:b58b9627f77448f25e29f772870ee01f0f5a245c6ad7d6e0d7f620d1bb0fb623
+    image: brandawg93/peanut:6.2.0@sha256:b6bf626143cff8bc2797dd42cb7b231de833fa9fda9b770321c623c71433ec28
     container_name: PeaNUT
     environment:
       TZ: ${TZ:?set TZ in .env}
@@ -198,7 +198,7 @@ services:
   # listing and inspecting containers, and restarting or stopping them (CONTAINERS, ALLOW_RESTARTS). Creating,
   # starting or deleting containers, exec, images, volumes and every other POST are refused.
   socket-proxy:
-    image: lscr.io/linuxserver/socket-proxy:3.4.8@sha256:6beb1743581ec3b2ed1a2bafd617e8c7a1d7ae2fe835293e333327618fc2b925
+    image: lscr.io/linuxserver/socket-proxy:3.4.9@sha256:0d164a964d46a6981b97fd82809175f7348720f43db7b54856aebbfbfb3c35f2
     <<: *hardened
     container_name: socket-proxy
     restart: unless-stopped
