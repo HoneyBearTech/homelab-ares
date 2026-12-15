@@ -51,7 +51,8 @@ non-empty reason:
 
 What each service runs with, beyond the policy. Every service has `cap_drop: [ALL]` and
 `no-new-privileges:true`; the smoke test proves each one still starts healthy and survives a backup and restore
-with these settings, and that Uptime Kuma can still ping.
+with these settings, and that Uptime Kuma can still ping. Every service's container log is capped at 3 files of
+10 MB, so logs can't fill the disk and take the proxy down.
 
 | Service | Capabilities added back | Read-only root filesystem | Why |
 | --- | --- | --- | --- |

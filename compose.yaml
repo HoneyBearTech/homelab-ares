@@ -12,11 +12,17 @@ name: homelab-ares
 
 # Every service starts with no Linux capabilities and can't gain privileges (setuid binaries, file capabilities);
 # a service that needs a capability adds back only that one, from Docker's default set (docs/security.md#hardening).
+# Its container log is capped at 3 files of 10 MB: Docker keeps logs without limit by default, until the disk is full.
 x-hardened: &hardened
   security_opt:
     - no-new-privileges:true
   cap_drop:
     - ALL
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
 
 x-defaults: &defaults
   <<: *hardened

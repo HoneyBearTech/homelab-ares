@@ -56,3 +56,12 @@ def test_no_named_volumes() -> None:
 def test_no_setting_points_into_dockers_volumes() -> None:
     for line in read(".env.example").splitlines():
         assert "/var/lib/docker" not in line.partition("#")[0], line
+
+
+def test_every_service_caps_its_container_log() -> None:
+    """Docker's default keeps a container's log without limit, until the disk is full."""
+    for name, service in compose()["services"].items():
+        assert service.get("logging") == {
+            "driver": "json-file",
+            "options": {"max-size": "10m", "max-file": "3"},
+        }, name
