@@ -62,6 +62,8 @@ All notable changes to homelab-ares are documented here. The format follows
 
 ### Fixed
 
+- Every container's log is capped at 3 files of 10 MB. Docker keeps container logs without limit by default, so they
+  could fill the disk and stop the proxy. Upgrading recreates each container once, which deletes its old log.
 - Renovate now tracks the pinned busybox helper and actionlint, gitleaks and Trivy images in workflow commands,
   including digest updates. Python updates use `pip-compile` to regenerate a consistent hash-locked dependency
   set from exact direct pins; weekly lock-file maintenance refreshes transitive dependencies.
