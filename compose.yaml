@@ -142,7 +142,7 @@ services:
     <<: *defaults
     # The Alpine variant of the LTS release: it has a shell and wget for the health check (the default image has
     # neither). Updated by hand, together with the Portainer agents on the other hosts (not auto-merged).
-    image: portainer/portainer-ce:2.45.4-alpine@sha256:15f6680e9c3260154684343566df3c168956e352a8cca8a50bcd81ce31df0143
+    image: portainer/portainer-ce:2.45.5-alpine@sha256:99d943f885f46455480dc4b23e865d155b8769357844e0de5cec0360a72899b5
     container_name: portainer
     read_only: true
     tmpfs:
