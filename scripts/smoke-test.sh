@@ -217,7 +217,7 @@ if declare -F smoke_check >/dev/null; then smoke_check; fi
 
 # Assert the process identities as well as service health: an image update must not silently restore root.
 for service in uptime-kuma peanut autoheal; do
-  if echo "$stack_services" | grep -qx "$service"; then
+  if grep -qx "$service" <<< "$stack_services"; then
     id=$(compose ps --quiet "$service")
     # PeaNUT is distroless, so use its Node runtime instead of a shell.
     if [ "$service" = peanut ]; then
@@ -229,7 +229,7 @@ for service in uptime-kuma peanut autoheal; do
     [ "$uid" = "$expected" ] || fail "$service runs as uid $uid, expected $expected"
   fi
 done
-if echo "$stack_services" | grep -qx npm; then
+if grep -qx npm <<< "$stack_services"; then
   # Its init stays root; the long-lived nginx and Node processes must run as uid 1000.
   # shellcheck disable=SC2016 # JavaScript template literals expand inside Node, not in the shell.
   compose exec -T --user 1000:1000 npm node -e '
@@ -251,13 +251,13 @@ if echo "$stack_services" | grep -qx npm; then
 fi
 
 # Uptime Kuma's ping monitors run the image's ping, which needs NET_RAW (compose.yaml adds it back).
-if echo "$stack_services" | grep -qx uptime-kuma; then
+if grep -qx uptime-kuma <<< "$stack_services"; then
   compose exec -T uptime-kuma ping -c 1 -W 5 127.0.0.1 >/dev/null || fail "uptime-kuma can't run ping"
   echo "uptime-kuma can run ping"
 fi
 
 # PeaNUT's login must be saved in its settings directory, or a new container (or a read-only root) loses it.
-if echo "$stack_services" | grep -qx peanut; then
+if grep -qx peanut <<< "$stack_services"; then
   peanut_config=$(sed -n 's/^CONFIG_ROOT=//p' "$work/env")/peanut/config
   [ -s "$peanut_config/auth.yaml" ] || fail "peanut didn't save its login in CONFIG_ROOT/peanut/config"
   echo "peanut saved its login in CONFIG_ROOT/peanut/config"
@@ -351,9 +351,9 @@ else
     id=$(compose ps --quiet "$service")
     if [ -z "$moved" ] && [ -n "$config_root" ] && [ "$service" != "$follow_leader" ] &&
       [ -z "$(left_out "$id" "$mount")" ] &&
-      ! docker inspect --format '{{range .Mounts}}{{.Destination}}{{"\n"}}{{end}}' "$id" | grep -q '^/run/secrets/' &&
+      ! grep -q '^/run/secrets/' < <(docker inspect --format '{{range .Mounts}}{{.Destination}}{{"\n"}}{{end}}' "$id") &&
       [ "$(data_mounts "$id" | awk -F '\t' -v p="$config_root/$service/" 'index($2, p) == 1' | wc -l)" -eq 1 ] &&
-      data_mounts "$id" | grep -qxF -- "$mount"$'\t'"$config_root/$service/config"; then
+      grep -qxF -- "$mount"$'\t'"$config_root/$service/config" < <(data_mounts "$id"); then
       moved=$service
       moved_mount=$mount
     fi
@@ -477,7 +477,7 @@ if $has_autoheal; then
   done
   [ "$(docker inspect --format '{{.State.StartedAt}}' "$test_id")" != "$started" ] ||
     fail "autoheal didn't restart the unhealthy container within 2 minutes"
-  compose logs --no-color autoheal | grep -q "found to be unhealthy" || fail "autoheal didn't log the restart"
+  grep -q "found to be unhealthy" < <(compose logs --no-color autoheal) || fail "autoheal didn't log the restart"
   compose up --detach --wait --wait-timeout 60 autoheal-test
   echo "autoheal restarted the unhealthy container through socket-proxy, and it's healthy again"
 fi

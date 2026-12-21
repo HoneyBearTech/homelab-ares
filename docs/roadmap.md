@@ -44,6 +44,9 @@ releases are continuing obligations, rather than features that can be completed 
 - Keep the OpenSSF Best Practices **Passing** and **Silver** badges (both reached) and **OSPS Baseline** Levels 1
   and 2 (met).
 - Keep signing releases with checksums, SBOM and SLSA provenance (every release since 0.1.0).
+- The smoke test's check that a service has no `/run/secrets` mount passes when `docker inspect` itself fails
+  (an empty container id, for example), so it can pick a service with secrets for the settings-folder test. Found by the
+  security review of `shellcheck-grep-pipes`; it predates that change. Make the check fail when `docker inspect` fails.
 - Remove `ubuntu-26.04-arm` from `.github/actionlint.yaml` once a newer actionlint knows that runner name
   (added 20 November 2026, while actionlint 1.7.12 was the newest release).
 
