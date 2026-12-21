@@ -61,3 +61,19 @@ a new actionlint release (none is out); editing the workflow (the owner's).
 **Review findings.** None from the security review or the code audit. Both checked with the same
 actionlint image CI uses: #89's workflows pass with the file and fail without it, and a misspelled name is
 still reported.
+
+## 2026-12-21: hand grep its input directly instead of through a pipe
+
+Job `shellcheck-grep-pipes` ([#104](https://github.com/HoneyBearTech/homelab-ares/pull/104)).
+
+**Decision.** In `scripts/restore.sh` and `scripts/smoke-test.sh`, every `command | grep -q ...` that shellcheck 0.12 flags
+(SC2337) becomes `grep -q ... < <(command)`, or `grep -q ... <<< "$variable"` for text already in a variable. Each check
+keeps its flags, pattern and logic.
+
+**Why.** Renovate's #103 moves shellcheck from 0.11 to 0.12, which flags these 8 lines, so CI failed. The warning is a real,
+if rare, bug: `grep -q` stops reading at its first match, the command before it can then fail, and under `set -o pipefail`
+the whole check reads as "not found". Side-by-side tests show the old and new forms agree for a match, no match, empty
+output and a failing command, and differ only when the command prints a match and then fails, or prints a lot after it,
+where the new form gives the right answer.
+
+**Not done.** Switching SC2337 off (it flags a real bug); holding shellcheck at 0.11 (blocks the rest of #103).
